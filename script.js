@@ -90,59 +90,82 @@ var questions = [
    },
    ]
 
+function startQuiz(){
+  var newWindow = window.open("", "Quiz Window", "width=780,height=500,left=300,top=100");
 
-var index = 0;
-var score = 0;
+  newWindow.document.write(`
+    <html>
+    <head>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+      <base href="${window.location.href}">
+      <link rel="stylesheet" href="style.css">
+      <title>Quiz Window</title>
+    </head>
+    <body>
+      <div class="container">
+        <h1>Quiz App</h1>
+        <div id="quizContainer" class="card p-4"></div>
+      </div>
+    </body>
+    </html>
+  `);
 
+  var index = 0;
+  var score = 0;
+  var quizContainer = newWindow.document.getElementById("quizContainer");
 
-function renderQuiz() {
+  function renderQuiz(){
+    if(!questions[index]){
+      quizContainer.innerHTML = `<h2>Your Score is ${score} out of ${questions.length}</h2>`;
 
-var quizContainer = document.getElementById("quizContainer");
-var option = document.getElementsByName("option");
-
-if (index > 0) {
-  var isChecked = false;
-
-  for (var i = 0; i < option.length; i++) {
-    if (option[i].checked) {
-      isChecked = true;
-      if (option[i].value === questions[index-1].answer) {
-        score++;
-      }
+      return;
     }
-  }
+    quizContainer.innerHTML = `
+      <p class="fw-bold fs-5">${questions[index].ques}</p>
+      <label class="d-block border-bottom p-2"><input type="radio" name="option" value="opt1"> ${questions[index].opt1}</label>
+      <label class="d-block border-bottom p-2"><input type="radio" name="option" value="opt2"> ${questions[index].opt2}</label>
+      <label class="d-block border-bottom p-2"><input type="radio" name="option" value="opt3"> ${questions[index].opt3}</label>
+      <label class="d-block border-bottom p-2"><input type="radio" name="option" value="opt4"> ${questions[index].opt4}</label>
+      <button id="nextBtn" class="btn btn-secondary mt-3">Next</button>
+      <div class="d-flex justify-content-center gap-3">
+           <button id="backBtn" class="btn btn-info text-white mt-3">Back</button>
+            <button id="homeBtn" class="btn btn-warning text-white mt-3">Home</button>
+            </div>
 
-  if (!isChecked) {
-    alert("Please select an option first!");
-  }
-}
+      `
+      newWindow.document.getElementById("homeBtn").onclick = function(){
+        newWindow.close();
+      };
 
 
+        newWindow.document.getElementById("backBtn").onclick = function(){
+      index--;
+      renderQuiz();
+    };
 
-if(!questions[index]){
-  quizContainer.innerHTML = `<h2 class="text-center">Your Score is ${score} out of ${questions.length}</h2>`;
-  return;
-}
+    if(index === questions.length-1){
+      newWindow.document.getElementById("nextBtn").innerText = "Submit";
+    }
 
-quizContainer.innerHTML = `
-<p class="fw-bold fs-5">${questions[index].ques}</p>
-
-
-        <label class="border-bottom p-2"><input type="radio" name="option" value="opt1">${questions[index].opt1}</label>
-<label class="border-bottom p-2"><input type="radio" name="option" value="opt2">${questions[index].opt2}</label>
-<label class="border-bottom p-2"><input type="radio" name="option" value="opt3">${questions[index].opt3}</label>
-<label class="border-bottom p-2"><input type="radio" name="option" value="opt4">${questions[index].opt4}</label>
-
-        <button id="nextBtn" class="btn btn-secondary mt-3" onclick="renderQuiz()">Next</button>`
-
-        if(index === questions.length-1){
-            document.getElementById("nextBtn").innerText = "Submit";
+    newWindow.document.getElementById("nextBtn").onclick = function(){
+      var options = newWindow.document.getElementsByName("option");
+      var isChecked = false;
+      for(var i=0; i<options.length; i++){
+        if(options[i].checked){
+          isChecked = true;
+          if(options[i].value === questions[index].answer){
+            score++;
+          }
         }
-        //         if(index-1 === questions.length-1){
-        //     document.getElementById("nextBtn").innerText = "Previous";
-        // }
+      }
+      if(!isChecked){
+        newWindow.alert("Please select an option first!");
+        return;
+      }
+      index++;
+      renderQuiz();
+    };
+  }
 
-
-index++;
+  renderQuiz();
 }
-renderQuiz()
